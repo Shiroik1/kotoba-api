@@ -1,0 +1,70 @@
+package com.tofudev.kotoba_api.controller;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.tofudev.kotoba_api.model.Vocabulary;
+import com.tofudev.kotoba_api.model.VocabularyStatistics;
+import com.tofudev.kotoba_api.service.VocabularyService;
+
+@RestController
+@RequestMapping("/api/vocabulary")
+public class VocabularyController {
+
+    private final VocabularyService vocabularyService;
+
+    public VocabularyController(VocabularyService vocabularyService){
+        this.vocabularyService = vocabularyService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Vocabulary>> getAllVocabulary(@RequestParam(required=false) String level){
+
+        return ResponseEntity.ok(vocabularyService.getVocabulary(level));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Optional<Vocabulary>> findById(@PathVariable Long id) {
+
+        return ResponseEntity.ok(vocabularyService.getVocabularyById(id));
+    }
+
+    @GetMapping("/count")
+    public long  getVocabCount() {
+        return vocabularyService.getVocabularyCount();
+    }
+
+    @GetMapping("/random")
+    public ResponseEntity<Optional<Vocabulary>> getRandomVocab() {
+
+        return ResponseEntity.ok(vocabularyService.getRandomVocabulary());
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Vocabulary>> searchVocab(@RequestParam(required=false) String keyword) {
+
+        return ResponseEntity.ok(vocabularyService.searchVocabulary(keyword));
+
+    }
+
+    @GetMapping("/statistics")
+    public ResponseEntity<VocabularyStatistics> getStatistics() {
+        return ResponseEntity.ok(vocabularyService.getStatistics());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleInvalidInput(IllegalArgumentException e){
+        return ResponseEntity.badRequest().body(e.getMessage());
+    }
+    
+    
+    
+}
