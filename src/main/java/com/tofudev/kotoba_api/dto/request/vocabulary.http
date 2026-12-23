@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:8080/api/vocabulary
+
+### T01 - Retrieve all vocabulary
+GET {{baseUrl}}
+
+### T02 - First entry
+GET {{baseUrl}}/1
+
+### T03 - Existing N4 entry
+GET {{baseUrl}}/8
+
+### T04 - Last entry
+GET {{baseUrl}}/50
+
+### T05 - Total count
+GET {{baseUrl}}/count
+
+### T06 - N5 vocabulary
+GET {{baseUrl}}?level=N5
+
+### T07 - N4 vocabulary
+GET {{baseUrl}}?level=N4
+
+### T08 - Lowercase level
+GET {{baseUrl}}?level=n5
+
+### T09 - Valid empty level
+GET {{baseUrl}}?level=N1
+
+### T10 - Invalid level
+GET {{baseUrl}}?level=N8
+
+### T11 - Missing vocabulary
+GET {{baseUrl}}/999
+
+### T12 - English keyword
+GET {{baseUrl}}/search?keyword=teach
+
+### T13 - Japanese keyword
+GET {{baseUrl}}/search?keyword=学
+
+### T14 - Random vocabulary
+GET {{baseUrl}}/random
+
+### T15 - Statistics
+GET {{baseUrl}}/statistics
