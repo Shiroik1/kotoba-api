@@ -7,6 +7,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.stereotype.Service;
 
+import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.Vocabulary;
 import com.tofudev.kotoba_api.model.VocabularyStatistics;
 import com.tofudev.kotoba_api.repository.VocabularyRepository;
@@ -24,11 +25,7 @@ public class VocabularyService {
             return vocabularyRepository.findAll();
         }
 
-        if(!level.matches("(?i)N[1-5]")){
-            throw new IllegalArgumentException("Invalid JLPT level.");
-        }
-
-        return vocabularyRepository.findByLevel(level);
+        return vocabularyRepository.findByLevel(parseLevel(level));
     }
 
     public Optional<Vocabulary> getVocabularyById(Long id){
@@ -74,8 +71,22 @@ public class VocabularyService {
     public VocabularyStatistics getStatistics(){
         return new VocabularyStatistics(
             vocabularyRepository.count(),
-            vocabularyRepository.countByLevel("n5"),
-            vocabularyRepository.countByLevel("n4")
+            vocabularyRepository.countByLevel(Level.N5),
+            vocabularyRepository.countByLevel(Level.N4)
         );
+    }
+
+    private Level parseLevel(String level){
+        if(level == null || level.isBlank()){
+            throw new IllegalArgumentException("Level must not be empty.");
+        }
+
+        String normalized = level.strip().toUpperCase(Locale.ROOT);
+
+        try {
+            return Level.valueOf(normalized);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid JLPT level.");
+        }
     }
 }

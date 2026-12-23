@@ -6,23 +6,14 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
 
+import com.tofudev.kotoba_api.data.VocabularyData;
+import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.Vocabulary;
 
 @Repository
 public class VocabularyRepository {
 
-    private final List<Vocabulary> vocabList = List.of(
-        new Vocabulary(1L, "学校", "がっこう", "School", "N5"),
-        new Vocabulary(2L, "先生", "せんせい", "Teacher", "N5"),
-        new Vocabulary(3L, "学生", "がくせい", "Student", "N5"),
-        new Vocabulary(4L, "水", "みず", "Water", "N5"),
-        new Vocabulary(5L, "食べる", "たべる", "Eat", "N5"),
-        new Vocabulary(6L, "電車", "でんしゃ", "Train", "N5"),
-        new Vocabulary(7L, "旅行", "りょこう", "Travel", "N5"),
-        new Vocabulary(8L, "経験", "けいけん", "Experience", "N4"),
-        new Vocabulary(9L, "準備", "じゅんび", "Preparation", "N4"),
-        new Vocabulary(10L, "必要", "ひつよう", "Necessary", "N4")
-    );
+    private final List<Vocabulary> vocabList = VocabularyData.load();
 
     public List<Vocabulary> findAll(){
         return vocabList;
@@ -32,8 +23,8 @@ public class VocabularyRepository {
         return vocabList.stream().filter(v -> v.id().equals(id)).findFirst();
     }
 
-    public List<Vocabulary> findByLevel(String level){
-        return vocabList.stream().filter(v -> v.level().equalsIgnoreCase(level)).toList();
+    public List<Vocabulary> findByLevel(Level level){
+        return vocabList.stream().filter(v -> v.level()==level).toList();
     }
 
     public List<Vocabulary> search(String keyword){
@@ -44,8 +35,8 @@ public class VocabularyRepository {
         return vocabList.size();
     }
 
-    public long countByLevel(String level){
-        return vocabList.stream().filter(v -> v.level().equalsIgnoreCase(level)).count();
+    public long countByLevel(Level level){
+        return vocabList.stream().filter(v -> v.level()==level).count();
     }
 
 }

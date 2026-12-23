@@ -5,6 +5,8 @@ public record Vocabulary(
     String word,
     String reading,
     String meaning,
-    String level
+    Level level,
+    WordCategory category,
+    ExampleSentence example
 ) {
 }
