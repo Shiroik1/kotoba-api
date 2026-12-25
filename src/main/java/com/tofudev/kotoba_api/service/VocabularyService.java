@@ -8,7 +8,9 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.stereotype.Service;
 
 import com.tofudev.kotoba_api.model.Level;
+import com.tofudev.kotoba_api.model.SortOrder;
 import com.tofudev.kotoba_api.model.Vocabulary;
+import com.tofudev.kotoba_api.model.VocabularySortField;
 import com.tofudev.kotoba_api.model.VocabularyStatistics;
 import com.tofudev.kotoba_api.model.WordCategory;
 import com.tofudev.kotoba_api.repository.VocabularyRepository;
@@ -21,12 +23,18 @@ public class VocabularyService {
         this.vocabularyRepository = vocabularyRepository;
     }
 
-    public List<Vocabulary> getVocabulary(String level, String category, String keyword){
+    public List<Vocabulary> getVocabulary(
+        String level,
+        String category,
+        String keyword,
+        String sortBy,
+        String order
+    ){
         Level vocabLevel = level == null ? null : parseLevel(level);
         WordCategory vocabCategory = category == null ? null : parseCategory(category);
         String searchKeyword = keyword == null ? null : normalizeKeyword(keyword);
 
-        return vocabularyRepository.findByFilter(vocabLevel, vocabCategory, searchKeyword);
+        return vocabularyRepository.findByFilter(vocabLevel, vocabCategory, searchKeyword, parseSortField(sortBy), parseOrder(order));
     }
 
     public Optional<Vocabulary> getVocabularyById(Long id){
@@ -69,8 +77,8 @@ public class VocabularyService {
     public VocabularyStatistics getStatistics(){
         return new VocabularyStatistics(
             vocabularyRepository.count(),
-            vocabularyRepository.countByLevel(Level.N5),
-            vocabularyRepository.countByLevel(Level.N4)
+            vocabularyRepository.countByLevel(),
+            vocabularyRepository.countByCategory()
         );
     }
 
@@ -95,6 +103,41 @@ public class VocabularyService {
             return WordCategory.valueOf(normalized);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid category.");
+        }
+    }
+
+    private VocabularySortField parseSortField(String sortBy){
+        if(sortBy == null){
+            return VocabularySortField.ID;
+        }
+        if(sortBy.isBlank()){
+            throw new IllegalArgumentException("Empty sorting field.");
+        }
+
+        String normalized = normalizeKeyword(sortBy).toUpperCase(Locale.ROOT);
+
+        try {
+            return VocabularySortField.valueOf(normalized);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid sorting field. Accepted values are id, reading and meaning.");
+        }
+    }
+
+    private SortOrder parseOrder(String order){
+        if(order == null){
+            return SortOrder.ASC;
+        }
+        if(order.isBlank()){
+            throw new IllegalArgumentException("Empty sorting order.");
+        }
+
+        String normalized = normalizeKeyword(order).toUpperCase(Locale.ROOT);
+
+        try{
+            return SortOrder.valueOf(normalized);
+        }
+        catch(IllegalArgumentException e){
+            throw new IllegalArgumentException("Invalid sorting order. Accepted values are asc and desc.");
         }
     }
 

@@ -1,9 +1,11 @@
 package com.tofudev.kotoba_api.model;
 
+import java.util.Map;
+
 public record VocabularyStatistics(
     long total,
-    long n5count,
-    long n4count
+    Map<Level, Long> byLevel,
+    Map<WordCategory, Long> byCategory
 ) {
 
 }
