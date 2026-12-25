@@ -119,4 +119,19 @@ public class VocabularyRepository {
         return counts;
     }
 
+    public Map<Level, Map<WordCategory, Long>> breakdownStatistics(){
+        Map<Level, Map<WordCategory, Long>> counts = vocabList.stream()
+        .collect(Collectors.groupingBy(
+                Vocabulary::level,
+                () -> new EnumMap<>(Level.class),
+                Collectors.groupingBy(
+                        Vocabulary::category,
+                        () -> new EnumMap<>(WordCategory.class),
+                        Collectors.counting()
+                )
+        ));
+
+        return counts;
+    }
+
 }

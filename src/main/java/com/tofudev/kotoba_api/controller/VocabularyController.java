@@ -1,8 +1,10 @@
 package com.tofudev.kotoba_api.controller;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,8 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.Vocabulary;
 import com.tofudev.kotoba_api.model.VocabularyStatistics;
+import com.tofudev.kotoba_api.model.WordCategory;
 import com.tofudev.kotoba_api.service.VocabularyService;
 
 @RestController
@@ -65,6 +69,12 @@ public class VocabularyController {
     public ResponseEntity<VocabularyStatistics> getStatistics() {
         return ResponseEntity.ok(vocabularyService.getStatistics());
     }
+
+    @GetMapping("/statistics/breakdown")
+    public ResponseEntity<Map<Level, Map<WordCategory, Long>>> getBreakdown() {
+        return ResponseEntity.ok(vocabularyService.getBreakdown());
+    }
+    
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleInvalidInput(IllegalArgumentException e){

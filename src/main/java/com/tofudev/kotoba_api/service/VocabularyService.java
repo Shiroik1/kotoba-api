@@ -2,6 +2,7 @@ package com.tofudev.kotoba_api.service;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -80,6 +81,10 @@ public class VocabularyService {
             vocabularyRepository.countByLevel(),
             vocabularyRepository.countByCategory()
         );
+    }
+
+    public Map<Level, Map<WordCategory, Long>> getBreakdown(){
+        return vocabularyRepository.breakdownStatistics();
     }
 
     private Level parseLevel(String level){
