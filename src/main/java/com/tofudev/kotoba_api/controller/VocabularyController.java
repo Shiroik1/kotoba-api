@@ -26,9 +26,9 @@ public class VocabularyController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Vocabulary>> getAllVocabulary(@RequestParam(required=false) String level){
+    public ResponseEntity<List<Vocabulary>> getAllVocabulary(@RequestParam(required=false) String level, @RequestParam(required=false) String category, @RequestParam(required=false) String keyword){
 
-        return ResponseEntity.ok(vocabularyService.getVocabulary(level));
+        return ResponseEntity.ok(vocabularyService.getVocabulary(level, category, keyword));
     }
 
     @GetMapping("/{id}")

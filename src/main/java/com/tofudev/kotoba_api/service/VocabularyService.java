@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.Vocabulary;
 import com.tofudev.kotoba_api.model.VocabularyStatistics;
+import com.tofudev.kotoba_api.model.WordCategory;
 import com.tofudev.kotoba_api.repository.VocabularyRepository;
 
 @Service
@@ -20,12 +21,12 @@ public class VocabularyService {
         this.vocabularyRepository = vocabularyRepository;
     }
 
-    public List<Vocabulary> getVocabulary(String level){
-        if(level == null){
-            return vocabularyRepository.findAll();
-        }
+    public List<Vocabulary> getVocabulary(String level, String category, String keyword){
+        Level vocabLevel = level == null ? null : parseLevel(level);
+        WordCategory vocabCategory = category == null ? null : parseCategory(category);
+        String searchKeyword = keyword == null ? null : normalizeKeyword(keyword);
 
-        return vocabularyRepository.findByLevel(parseLevel(level));
+        return vocabularyRepository.findByFilter(vocabLevel, vocabCategory, searchKeyword);
     }
 
     public Optional<Vocabulary> getVocabularyById(Long id){
@@ -53,15 +54,12 @@ public class VocabularyService {
 
     public List<Vocabulary> searchVocabulary(String keyword){
         if(keyword == null || keyword.isBlank()){
-            throw new IllegalArgumentException("Keyword must not be empty.");
-        }
-        if(keyword.length() > 50){
-            throw new IllegalArgumentException("Keyword must not be longer than 50 characters.");
+            throw new IllegalArgumentException("Search keyword is empty.");
         }
 
-        String normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
+        String normalized = normalizeKeyword(keyword);
 
-        return vocabularyRepository.search(normalizedKeyword);
+        return vocabularyRepository.search(normalized);
     }
 
     public long getVocabularyCount(){
@@ -77,16 +75,42 @@ public class VocabularyService {
     }
 
     private Level parseLevel(String level){
-        if(level == null || level.isBlank()){
-            throw new IllegalArgumentException("Level must not be empty.");
-        }
-
-        String normalized = level.strip().toUpperCase(Locale.ROOT);
+        String normalized = normalizeKeyword(level).toUpperCase(Locale.ROOT);
 
         try {
             return Level.valueOf(normalized);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid JLPT level.");
         }
+    }
+
+    private WordCategory parseCategory(String category){
+        String normalized = normalizeKeyword(category).toUpperCase(Locale.ROOT);
+
+        if(normalized.contains("-")){
+            normalized = normalized.replace('-', '_');
+        }
+
+        try {
+            return WordCategory.valueOf(normalized);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid category.");
+        }
+    }
+
+    private String normalizeKeyword(String keyword){
+        if(keyword == null || keyword.isBlank()){
+            throw new IllegalArgumentException("Empty keyword is not allowed.");
+        }
+
+        keyword = keyword.strip();
+
+        if(keyword.length() > 50){
+            throw new IllegalArgumentException("Keyword must not be longer than 50.");
+        }
+
+        keyword = keyword.toLowerCase(Locale.ROOT);
+
+        return keyword;
     }
 }
