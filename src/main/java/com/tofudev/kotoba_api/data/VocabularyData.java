@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.tofudev.kotoba_api.exception.InvalidRequestException;
 import com.tofudev.kotoba_api.model.ExampleSentence;
 import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.Vocabulary;
@@ -104,31 +105,31 @@ public class VocabularyData {
 
         for(Vocabulary v: list){
             if(v.id() < 0){
-                throw new IllegalArgumentException("IDs must be greator than zero.");
+                throw new InvalidRequestException("IDs must be greator than zero.");
             }
             if(!ids.add(v.id())){
-                throw new IllegalStateException("Duplicate IDs are not allowed!");
+                throw new InvalidRequestException("Duplicate IDs are not allowed!");
             }
             if(v.word() == null || v.word().isBlank()){
-                throw new IllegalArgumentException("Word must not be empty.");
+                throw new InvalidRequestException("Word must not be empty.");
             }
             if(!words.add(v.word())){
-                throw new IllegalStateException("Word already exists.");
+                throw new InvalidRequestException("Word already exists.");
             }
             if(v.reading() == null || v.reading().isBlank()){
-                throw new IllegalArgumentException("Reading must not be empty.");
+                throw new InvalidRequestException("Reading must not be empty.");
             }
             if(v.meaning() == null || v.meaning().isBlank()){
-                throw new IllegalArgumentException("Meaning must not be empty.");
+                throw new InvalidRequestException("Meaning must not be empty.");
             }
             if(v.level() == null){
-                throw new IllegalStateException("Vocabulary must have a level.");
+                throw new InvalidRequestException("Vocabulary must have a level.");
             }
             if(v.category() == null){
-                throw new IllegalStateException("Vocabulary must have a category.");
+                throw new InvalidRequestException("Vocabulary must have a category.");
             }
             if(v.example() == null){
-                throw new IllegalStateException("Vocabulary must have example sentences.");
+                throw new InvalidRequestException("Vocabulary must have example sentences.");
             }
         }
     }

@@ -101,4 +101,10 @@ public class GlobalExceptionHandler {
         String message = "Unsupported content type";
         return buildError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, message, request);
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleFallbackExceptions(Exception e, HttpServletRequest request){
+        String message = "Internal Server Error!";
+        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, message, request);
+    }
 }

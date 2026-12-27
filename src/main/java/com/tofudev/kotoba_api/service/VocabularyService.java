@@ -42,7 +42,7 @@ public class VocabularyService {
 
     public Optional<Vocabulary> getVocabularyById(Long id){
         if(id <= 0){
-            throw new IllegalArgumentException("ID must be greator than zero.");
+            throw new InvalidRequestException("ID must be greator than zero.");
         }
 
         Optional<Vocabulary> result = vocabularyRepository.findById(id);
@@ -56,7 +56,7 @@ public class VocabularyService {
     public Optional<Vocabulary> getRandomVocabulary(){
         List<Vocabulary> list = vocabularyRepository.findAll();
         if(list.isEmpty()){
-            throw new IllegalArgumentException("No vocabularies available.");
+            throw new InvalidRequestException("No vocabularies available.");
         }
 
         int index = ThreadLocalRandom.current().nextInt(list.size());
@@ -65,7 +65,7 @@ public class VocabularyService {
 
     public List<Vocabulary> searchVocabulary(String keyword){
         if(keyword == null || keyword.isBlank()){
-            throw new IllegalArgumentException("Search keyword is empty.");
+            throw new InvalidRequestException("Search keyword is empty.");
         }
 
         String normalized = normalizeKeyword(keyword);
@@ -95,7 +95,7 @@ public class VocabularyService {
         try {
             return Level.valueOf(normalized);
         } catch (InvalidRequestException e) {
-            throw new InvalidRequestException(level);
+            throw new InvalidRequestException("Invalid JLPT level. Accepted values are N5, N4, N3, N2 and N1.");
         }
     }
 
@@ -118,15 +118,15 @@ public class VocabularyService {
             return VocabularySortField.ID;
         }
         if(sortBy.isBlank()){
-            throw new IllegalArgumentException("Empty sorting field.");
+            throw new InvalidRequestException("Empty sorting field.");
         }
 
         String normalized = normalizeKeyword(sortBy).toUpperCase(Locale.ROOT);
 
         try {
             return VocabularySortField.valueOf(normalized);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid sorting field. Accepted values are id, reading and meaning.");
+        } catch (InvalidRequestException e) {
+            throw new InvalidRequestException("Invalid sorting field. Accepted values are id, reading and meaning.");
         }
     }
 
@@ -135,7 +135,7 @@ public class VocabularyService {
             return SortOrder.ASC;
         }
         if(order.isBlank()){
-            throw new IllegalArgumentException("Empty sorting order.");
+            throw new InvalidRequestException("Empty sorting order.");
         }
 
         String normalized = normalizeKeyword(order).toUpperCase(Locale.ROOT);
@@ -143,20 +143,20 @@ public class VocabularyService {
         try{
             return SortOrder.valueOf(normalized);
         }
-        catch(IllegalArgumentException e){
-            throw new IllegalArgumentException("Invalid sorting order. Accepted values are asc and desc.");
+        catch(InvalidRequestException e){
+            throw new InvalidRequestException("Invalid sorting order. Accepted values are asc and desc.");
         }
     }
 
     private String normalizeKeyword(String keyword){
         if(keyword == null || keyword.isBlank()){
-            throw new IllegalArgumentException("Empty keyword is not allowed.");
+            throw new InvalidRequestException("Empty keyword is not allowed.");
         }
 
         keyword = keyword.strip();
 
         if(keyword.length() > 50){
-            throw new IllegalArgumentException("Keyword must not be longer than 50.");
+            throw new InvalidRequestException("Keyword must not be longer than 50.");
         }
 
         keyword = keyword.toLowerCase(Locale.ROOT);

@@ -81,27 +81,27 @@ public class QuizService {
 
     private void validateQuizSize(Integer size){
         if(size == null){
-            throw new IllegalArgumentException("You didn't specified the size.");
+            throw new InvalidRequestException("You didn't specified the size.");
         }
         if(size <= 0){
-            throw new IllegalArgumentException("Size must be greator than zero.");
+            throw new InvalidRequestException("Size must be greator than zero.");
         }
 
         if(!ALLOWED_SIZES.contains(size)){
-            throw new IllegalArgumentException("Invalid size. Only allowed sizes are 5, 10 and 15.");
+            throw new InvalidRequestException("Invalid size. Only allowed sizes are 5, 10 and 15.");
         }
 
     }
 
     private String normalizeKeyword(String keyword){
         if(keyword == null || keyword.isBlank()){
-            throw new IllegalArgumentException("Empty keyword is not allowed.");
+            throw new InvalidRequestException("Empty keyword is not allowed.");
         }
 
         keyword = keyword.strip();
 
         if(keyword.length() > 50){
-            throw new IllegalArgumentException("Keyword must not be longer than 50.");
+            throw new InvalidRequestException("Keyword must not be longer than 50.");
         }
 
         keyword = keyword.toLowerCase(Locale.ROOT);
@@ -174,7 +174,7 @@ public class QuizService {
 
     public QuizResponse generateQuiz(QuizRequest request){
         if(request == null){
-            throw new IllegalArgumentException("Request cannot be null.");
+            throw new InvalidRequestException("Request cannot be null.");
         }
 
         Level level = parseLevel(request.level());

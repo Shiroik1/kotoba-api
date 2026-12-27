@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -73,11 +72,4 @@ public class VocabularyController {
     public ResponseEntity<Map<Level, Map<WordCategory, Long>>> getBreakdown() {
         return ResponseEntity.ok(vocabularyService.getBreakdown());
     }
-    
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleInvalidInput(IllegalArgumentException e){
-        return ResponseEntity.badRequest().body(e.getMessage());
-    }
-    
 }
