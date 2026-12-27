@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -80,7 +79,5 @@ public class VocabularyController {
     public ResponseEntity<String> handleInvalidInput(IllegalArgumentException e){
         return ResponseEntity.badRequest().body(e.getMessage());
     }
-    
-    
     
 }

@@ -12,6 +12,8 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.tofudev.kotoba_api.dto.request.QuizAnswerRequest;
@@ -48,6 +50,8 @@ public class QuizService {
     private static final int QUIZ_EXPIRE_DURATION = 30;
     private static final double PASS_PERCENTAGE = 80.0;
     private final Set<Integer> ALLOWED_SIZES = Set.of(5, 10, 15);
+
+    private final Logger log = LoggerFactory.getLogger(QuizService.class);
 
     public QuizService(VocabularyRepository vocabularyRepository, QuizRepository quizRepository, QuizResultRepository quizResultRepository){
         this.vocabularyRepository = vocabularyRepository;
@@ -178,8 +182,10 @@ public class QuizService {
         Integer size = request.size();
 
         validateQuizSize(size);
+        log.debug("Generating quiz: level={}, type={}, size={}", level, type, size);
 
         List<Vocabulary> availableVocabulary = vocabularyRepository.findByFilter(level, null, null, VocabularySortField.ID, SortOrder.ASC);
+        log.debug("Found {} vocabulary entries for level {}", availableVocabulary.size(), level);
 
         List<Vocabulary> selectedVocabulary = selectRandomVocabulary(availableVocabulary, size);
 
@@ -202,6 +208,8 @@ public class QuizService {
         Quiz quiz = new Quiz(quizId, level, type, questions, LocalDateTime.now());
 
         quizRepository.save(quiz);
+
+        log.debug("Quiz generated: level={}, type={}, size={}", level, type, questions.size());
 
         return toQuizResponse(quiz);
     }
@@ -281,6 +289,7 @@ public class QuizService {
     }
 
     public QuizResultResponse submitQuiz(UUID id, QuizSubmissionRequest request){
+        log.debug("Processing quiz submission...");
         Quiz quiz = getQuizOrThrow(id);
 
         validateQuizSession(quiz);
@@ -292,18 +301,25 @@ public class QuizService {
             throw new QuizAlreadySubmittedException();
         }
 
+        log.info("Quiz submitted: level={}, type={}, questions={}", quiz.level(), quiz.type(), result.totalQuestions());
+        log.debug("Quiz graded: correct={}, incorrect={}, percentage={}, passed={}", result.correctAnswers(), result.incorrectAnswers(), result.percentage(), result.passed());
+
         return result;
     }
 
     public QuizResultResponse getQuizResult(UUID id){
+        log.debug("Retrieving quiz result...");
         Quiz quiz = getQuizOrThrow(id);
         validateQuizExpiration(quiz);
+
+        log.debug("Quiz result retrieved sucessfully.");
 
         return quizResultRepository.findByQuizId(id).orElseThrow(() -> new QuizNotSubmittedException());
     }
 
     public void removeExpiredQuizzes() {
         LocalDateTime cutoff = LocalDateTime.now().minusMinutes(QUIZ_EXPIRE_DURATION);
+        log.debug("Removing expired quizzes: cutoff={}", cutoff);
         quizRepository.deleteCreatedAtOrBefore(cutoff);
     }
 

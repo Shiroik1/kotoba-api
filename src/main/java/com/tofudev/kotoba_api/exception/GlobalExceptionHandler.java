@@ -2,6 +2,8 @@ package com.tofudev.kotoba_api.exception;
 
 import java.time.LocalDateTime;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -18,11 +20,16 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     private ResponseEntity<ApiErrorResponse> buildError(
         HttpStatus status,
         String message,
         HttpServletRequest request
     ){
+        log.debug("Request rejected: method={}, path={}, status={}", request.getMethod(), request.getRequestURI(), status.value());
+
         ApiErrorResponse response = new ApiErrorResponse(
             LocalDateTime.now(),
             status.value(),

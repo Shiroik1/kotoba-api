@@ -72,23 +72,23 @@ Content-Type: application/json
     "answers": [
         {
             "questionNumber": 1,
-            "answer": "Energetic"
-        },
-        {
-            "questionNumber": 2,
-            "answer": "To go"
-        },
-        {
-            "questionNumber": 3,
-            "answer": "Expensive"
-        },
-        {
-            "questionNumber": 4,
             "answer": "Thank you"
         },
         {
+            "questionNumber": 2,
+            "answer": "Student"
+        },
+        {
+            "questionNumber": 3,
+            "answer": "Small"
+        },
+        {
+            "questionNumber": 4,
+            "answer": "Good morning"
+        },
+        {
             "questionNumber": 5,
-            "answer": "Friend"
+            "answer": "Cheap"
         }
     ]
 }
