@@ -1,0 +1,30 @@
+@vocab = http://localhost:8080/api/vocabulary
+
+GET {{vocab}}?level=N5
+
+###
+GET {{vocab}}?level=n4
+
+###
+GET {{vocab}}?level=N1
+
+###
+GET {{vocab}}?category=NOUN
+
+###
+GET {{vocab}}?category=VERB
+
+###
+GET {{vocab}}?keyword=teach
+
+###
+GET {{vocab}}?keyword=TEACH
+
+###
+GET {{vocab}}?keyword=学
+
+###
+GET {{vocab}}?level=N5&category=VERB
+
+###
+GET {{vocab}}?level=N5&category=VERB&keyword=read

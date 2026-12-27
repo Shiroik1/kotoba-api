@@ -1,0 +1,31 @@
+@vocab = http://localhost:8080/api/vocabulary
+
+###
+GET {{vocab}}
+
+###
+GET {{vocab}}/1
+
+###
+GET {{vocab}}/50
+
+###
+GET {{vocab}}/0
+
+###
+GET {{vocab}}/-1
+
+###
+GET {{vocab}}/999
+
+###
+GET {{vocab}}/abc
+
+###
+GET {{vocab}}/count
+
+###
+GET {{vocab}}/random
+
+###
+GET {{vocab}}/1.5

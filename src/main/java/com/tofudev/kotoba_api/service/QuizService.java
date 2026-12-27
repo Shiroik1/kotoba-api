@@ -283,9 +283,10 @@ public class QuizService {
         }
 
         int incorrectAnswers = totalQuestions - correctAnswers;
-        double percentage = Math.round(correctAnswers * 100.0 / totalQuestions);
+        double percentage = correctAnswers * 100.0 / totalQuestions;
+        double rounded = Math.round(percentage);
 
-        return new QuizResultResponse(quiz.quizId(), quiz.level(), quiz.type(), quiz.questions().size(), correctAnswers, incorrectAnswers, percentage, percentage >= PASS_PERCENTAGE, mistakes, LocalDateTime.now());
+        return new QuizResultResponse(quiz.quizId(), quiz.level(), quiz.type(), quiz.questions().size(), correctAnswers, incorrectAnswers, rounded, rounded >= PASS_PERCENTAGE, mistakes, LocalDateTime.now());
     }
 
     public QuizResultResponse submitQuiz(UUID id, QuizSubmissionRequest request){

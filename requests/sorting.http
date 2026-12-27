@@ -1,0 +1,24 @@
+@vocab = http://localhost:8080/api/vocabulary
+
+GET {{vocab}}?sortBy=id&order=desc
+
+###
+GET {{vocab}}?sortBy=meaning&order=asc
+
+###
+GET {{vocab}}?sortBy=meaning&order=desc
+
+###
+GET {{vocab}}?level=N5&category=VERB&sortBy=reading
+
+###
+GET {{vocab}}?keyword=学&sortBy=id&order=desc
+
+###
+GET {{vocab}}/statistics
+
+###
+GET {{vocab}}/statistics/breakdown
+
+###
+GET {{vocab}}?level=n4&category=NOUN&sortBy=reading&order=desc
