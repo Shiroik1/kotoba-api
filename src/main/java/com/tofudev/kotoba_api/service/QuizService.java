@@ -284,4 +284,29 @@ public class QuizService {
 
         return new QuizResultResponse(quiz.quizId(), quiz.level(), quiz.type(), quiz.questions().size(), correctAnswers, incorrectAnswers, percentage, percentage > PASS_PERCENTAGE, mistakes, LocalDateTime.now());
     }
+
+    public QuizResultResponse submitQuiz(UUID id, QuizSubmissionRequest request){
+        Quiz quiz = quizRepository.findById(id).orElseThrow(() -> new IllegalStateException("Quiz not found."));
+
+        validateQuizSession(quiz);
+        Map<Integer, QuizQuestion> questionMap = buildQuestionMap(quiz);
+        validateSubmission(quiz, request);
+        QuizResultResponse result = calculateResult(quiz, request, questionMap);
+        quizResultRepository.saveIfAbsent(result);
+
+        if (!quizResultRepository.saveIfAbsent(result)) {
+            throw new IllegalStateException("Duplicate submission.");
+        }
+
+        return result;
+    }
+
+    public QuizResultResponse getQuizResult(UUID id){
+        Quiz quiz = quizRepository.findById(id).orElseThrow(() -> new IllegalStateException("Quiz not found."));
+        QuizResultResponse result = quizResultRepository.findByQuizId(id).orElseThrow(() -> new IllegalArgumentException("Result data not found."));
+
+        validateQuizSession(quiz);
+
+        return result;
+    }
 }
