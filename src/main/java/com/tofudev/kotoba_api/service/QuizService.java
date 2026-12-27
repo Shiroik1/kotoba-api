@@ -162,17 +162,17 @@ public class QuizService {
     }
 
     public QuizResponse generateQuiz(QuizRequest request){
+        if(request == null){
+            throw new IllegalArgumentException("Request cannot be null.");
+        }
+
         Level level = parseLevel(request.level());
         QuizType type = parseQuizType(request.type());
-        int size = request.size();
+        Integer size = request.size();
 
         validateQuizSize(size);
 
         List<Vocabulary> availableVocabulary = vocabularyRepository.findByFilter(level, null, null, VocabularySortField.ID, SortOrder.ASC);
-
-        if(availableVocabulary.size() < size){
-            throw new IllegalArgumentException("Not enough vocabulary available for the requested quiz size.");
-        }
 
         List<Vocabulary> selectedVocabulary = selectRandomVocabulary(availableVocabulary, size);
 
@@ -208,32 +208,20 @@ public class QuizService {
         return quizRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Resource does not exist."));
     }
 
-    private void validateQuizSession(Quiz quiz){
-        if(quizResultRepository.existsByQuizId(quiz.quizId())){
-            throw new IllegalArgumentException("Quiz has already been submitted.");
-        }
-
-        LocalDateTime expiresAt = quiz.createdAt().plusMinutes(QUIZ_EXPIRE_DURATION);
-
-        if(LocalDateTime.now().isAfter(expiresAt)){
-            throw new IllegalArgumentException("Quiz expired.");
-        }
-    }
-
-    private void validateSubmission(Quiz quiz, QuizSubmissionRequest request){
+    private void validateSubmission(Map<Integer, QuizQuestion> questionMap, QuizSubmissionRequest request){
         Set<Integer> answerdQuestions = new HashSet<>();
 
         if(request == null || request.answers() == null || request.answers().isEmpty()){
             throw new IllegalStateException("Answers cannot be empty.");
         }
-        if(request.answers().size() != quiz.questions().size()){
+        if(request.answers().size() != questionMap.size()){
             throw new IllegalStateException("Total number of answers must match the number of questions.");
         }
         for(QuizAnswerRequest answer: request.answers()){
             if(answer == null){
                 throw new IllegalArgumentException("Answers cannot be null.");
             }
-            if(answer.questionNumber() == null || answer.questionNumber() <= 0 || answer.questionNumber() > quiz.questions().size()){
+            if(answer.questionNumber() == null || answer.questionNumber() <= 0 || answer.questionNumber() > questionMap.size()){
                 throw new IllegalArgumentException("Invalid question number.");
             }
             if(!answerdQuestions.add(answer.questionNumber())){
@@ -243,7 +231,7 @@ public class QuizService {
                 throw new IllegalArgumentException("Empty answer.");
             }
 
-            QuizQuestion question = quiz.questions().get(answer.questionNumber() - 1);
+            QuizQuestion question = questionMap.get(answer.questionNumber());
 
             if(!question.choices().contains(answer.answer())){
                 throw new IllegalArgumentException("Invalid choice for question.");
@@ -282,17 +270,16 @@ public class QuizService {
         int incorrectAnswers = totalQuestions - correctAnswers;
         double percentage = Math.round(correctAnswers * 100.0 / totalQuestions);
 
-        return new QuizResultResponse(quiz.quizId(), quiz.level(), quiz.type(), quiz.questions().size(), correctAnswers, incorrectAnswers, percentage, percentage > PASS_PERCENTAGE, mistakes, LocalDateTime.now());
+        return new QuizResultResponse(quiz.quizId(), quiz.level(), quiz.type(), quiz.questions().size(), correctAnswers, incorrectAnswers, percentage, percentage >= PASS_PERCENTAGE, mistakes, LocalDateTime.now());
     }
 
     public QuizResultResponse submitQuiz(UUID id, QuizSubmissionRequest request){
-        Quiz quiz = quizRepository.findById(id).orElseThrow(() -> new IllegalStateException("Quiz not found."));
+        Quiz quiz = getQuizOrThrow(id);
 
         validateQuizSession(quiz);
         Map<Integer, QuizQuestion> questionMap = buildQuestionMap(quiz);
-        validateSubmission(quiz, request);
+        validateSubmission(questionMap, request);
         QuizResultResponse result = calculateResult(quiz, request, questionMap);
-        quizResultRepository.saveIfAbsent(result);
 
         if (!quizResultRepository.saveIfAbsent(result)) {
             throw new IllegalStateException("Duplicate submission.");
@@ -302,11 +289,30 @@ public class QuizService {
     }
 
     public QuizResultResponse getQuizResult(UUID id){
-        Quiz quiz = quizRepository.findById(id).orElseThrow(() -> new IllegalStateException("Quiz not found."));
-        QuizResultResponse result = quizResultRepository.findByQuizId(id).orElseThrow(() -> new IllegalArgumentException("Result data not found."));
-
+        Quiz quiz = getQuizOrThrow(id);
         validateQuizSession(quiz);
 
-        return result;
+        return quizResultRepository.findByQuizId(id).orElseThrow(() -> new IllegalArgumentException("Result data not found."));
+    }
+
+    public void removeExpiredQuizzes() {
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(QUIZ_EXPIRE_DURATION);
+        quizRepository.deleteCreatedAtOrBefore(cutoff);
+    }
+
+    private void validateQuizExpiration(Quiz quiz) {
+        LocalDateTime expiresAt = quiz.createdAt().plusMinutes(QUIZ_EXPIRE_DURATION);
+
+        if (!LocalDateTime.now().isBefore(expiresAt)) {
+            throw new IllegalStateException("Quiz expired.");
+        }
+    }
+
+    private void validateQuizSession(Quiz quiz) {
+        validateQuizExpiration(quiz);
+
+        if (quizResultRepository.existsByQuizId(quiz.quizId())) {
+            throw new IllegalStateException("Quiz has already been submitted.");
+        }
     }
 }
