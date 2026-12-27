@@ -22,18 +22,22 @@ import com.tofudev.kotoba_api.model.SortOrder;
 import com.tofudev.kotoba_api.model.Vocabulary;
 import com.tofudev.kotoba_api.model.VocabularySortField;
 import com.tofudev.kotoba_api.repository.QuizRepository;
+import com.tofudev.kotoba_api.repository.QuizResultRepository;
 import com.tofudev.kotoba_api.repository.VocabularyRepository;
 
 @Service
 public class QuizService {
     private final VocabularyRepository vocabularyRepository;
     private final QuizRepository quizRepository;
+    private final QuizResultRepository quizResultRepository;
 
+    private static final int QUIZ_EXPIRE_DURATION = 30;
     private final Set<Integer> ALLOWED_SIZES = Set.of(5, 10, 15);
 
-    public QuizService(VocabularyRepository vocabularyRepository, QuizRepository quizRepository){
+    public QuizService(VocabularyRepository vocabularyRepository, QuizRepository quizRepository, QuizResultRepository quizResultRepository){
         this.vocabularyRepository = vocabularyRepository;
         this.quizRepository = quizRepository;
+        this.quizResultRepository = quizResultRepository;
     }
 
     private Level parseLevel(String level){
@@ -190,5 +194,21 @@ public class QuizService {
     private QuizResponse toQuizResponse(Quiz quiz){
         List<QuizQuestionResponse> questions = quiz.questions().stream().map(q -> new QuizQuestionResponse(q.questionNumber(), q.question(), q.choices())).toList();
         return new QuizResponse(quiz.quizId(), quiz.level(), quiz.type(), questions.size(), questions);
+    }
+
+    private Quiz getQuizOrThrow(UUID id){
+        return quizRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Resource does not exist."));
+    }
+
+    private void validateQuizSession(Quiz quiz){
+        if(quizResultRepository.existsByQuizId(quiz.quizId())){
+            throw new IllegalArgumentException("Quiz has already been submitted.");
+        }
+
+        LocalDateTime expiresAt = quiz.createdAt().plusMinutes(QUIZ_EXPIRE_DURATION);
+
+        if(LocalDateTime.now().isAfter(expiresAt)){
+            throw new IllegalArgumentException("Quiz expired.");
+        }
     }
 }
