@@ -3,17 +3,24 @@ package com.tofudev.kotoba_api.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.tofudev.kotoba_api.dto.request.QuizAnswerRequest;
 import com.tofudev.kotoba_api.dto.request.QuizRequest;
+import com.tofudev.kotoba_api.dto.request.QuizSubmissionRequest;
+import com.tofudev.kotoba_api.dto.response.QuizMistakeResponse;
 import com.tofudev.kotoba_api.dto.response.QuizQuestionResponse;
 import com.tofudev.kotoba_api.dto.response.QuizResponse;
+import com.tofudev.kotoba_api.dto.response.QuizResultResponse;
 import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.Quiz;
 import com.tofudev.kotoba_api.model.QuizQuestion;
@@ -32,6 +39,7 @@ public class QuizService {
     private final QuizResultRepository quizResultRepository;
 
     private static final int QUIZ_EXPIRE_DURATION = 30;
+    private static final double PASS_PERCENTAGE = 80.0;
     private final Set<Integer> ALLOWED_SIZES = Set.of(5, 10, 15);
 
     public QuizService(VocabularyRepository vocabularyRepository, QuizRepository quizRepository, QuizResultRepository quizResultRepository){
@@ -210,5 +218,70 @@ public class QuizService {
         if(LocalDateTime.now().isAfter(expiresAt)){
             throw new IllegalArgumentException("Quiz expired.");
         }
+    }
+
+    private void validateSubmission(Quiz quiz, QuizSubmissionRequest request){
+        Set<Integer> answerdQuestions = new HashSet<>();
+
+        if(request == null || request.answers() == null || request.answers().isEmpty()){
+            throw new IllegalStateException("Answers cannot be empty.");
+        }
+        if(request.answers().size() != quiz.questions().size()){
+            throw new IllegalStateException("Total number of answers must match the number of questions.");
+        }
+        for(QuizAnswerRequest answer: request.answers()){
+            if(answer == null){
+                throw new IllegalArgumentException("Answers cannot be null.");
+            }
+            if(answer.questionNumber() == null || answer.questionNumber() <= 0 || answer.questionNumber() > quiz.questions().size()){
+                throw new IllegalArgumentException("Invalid question number.");
+            }
+            if(!answerdQuestions.add(answer.questionNumber())){
+                throw new IllegalArgumentException("Duplicate questions.");
+            }
+            if(answer.answer() == null || answer.answer().isBlank()){
+                throw new IllegalArgumentException("Empty answer.");
+            }
+
+            QuizQuestion question = quiz.questions().get(answer.questionNumber() - 1);
+
+            if(!question.choices().contains(answer.answer())){
+                throw new IllegalArgumentException("Invalid choice for question.");
+            }
+        }
+    }
+
+    private Map<Integer, QuizQuestion> buildQuestionMap(Quiz quiz){
+        return quiz.questions().stream().collect(Collectors.toMap(QuizQuestion::questionNumber, Function.identity()));
+    }
+
+    private QuizResultResponse calculateResult(Quiz quiz, QuizSubmissionRequest request, Map<Integer, QuizQuestion> questionMap){
+        int correctAnswers = 0;
+        int totalQuestions = quiz.questions().size();
+        List<QuizMistakeResponse> mistakes = new ArrayList<>();
+
+        for(QuizAnswerRequest answer: request.answers()){
+            QuizQuestion question = questionMap.get(answer.questionNumber());
+            if(question.correctAnswer().equals(answer.answer())){
+                correctAnswers++;
+            }
+            else{
+                Vocabulary vocabulary = vocabularyRepository.findById(question.vocabularyId()).orElseThrow(() -> new IllegalArgumentException("Vocabulary cannot be found."));
+                mistakes.add(new QuizMistakeResponse(
+                    answer.questionNumber(),
+                    question.question(),
+                    answer.answer(),
+                    question.correctAnswer(),
+                    vocabulary.reading(),
+                    vocabulary.meaning(),
+                    vocabulary.example()
+                ));
+            }
+        }
+
+        int incorrectAnswers = totalQuestions - correctAnswers;
+        double percentage = Math.round(correctAnswers * 100.0 / totalQuestions);
+
+        return new QuizResultResponse(quiz.quizId(), quiz.level(), quiz.type(), quiz.questions().size(), correctAnswers, incorrectAnswers, percentage, percentage > PASS_PERCENTAGE, mistakes, LocalDateTime.now());
     }
 }
