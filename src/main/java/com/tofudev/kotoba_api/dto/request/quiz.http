@@ -1,0 +1,51 @@
+@baseUrl = http://localhost:8080/api/quizzes
+
+### Generate N5 meaning quiz
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+    "level": "N5",
+    "size": 5,
+    "type": "WORD_TO_MEANING"
+}
+
+### Generate N4 reading quiz
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+    "level": "N4",
+    "size": 10,
+    "type": "WORD_TO_READING"
+}
+
+### Generate English to Japanese quiz
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+    "level": "N5",
+    "size": 15,
+    "type": "MEANING_TO_WORD"
+}
+
+### Invalid quiz size
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+    "level": "N5",
+    "size": 7,
+    "type": "WORD_TO_MEANING"
+}
+
+### Insufficient vocabulary
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+    "level": "N1",
+    "size": 5,
+    "type": "WORD_TO_MEANING"
+}
