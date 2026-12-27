@@ -8,6 +8,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.stereotype.Service;
 
+import com.tofudev.kotoba_api.exception.InvalidRequestException;
+import com.tofudev.kotoba_api.exception.VocabularyNotFoundException;
 import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.SortOrder;
 import com.tofudev.kotoba_api.model.Vocabulary;
@@ -45,7 +47,7 @@ public class VocabularyService {
 
         Optional<Vocabulary> result = vocabularyRepository.findById(id);
         if(result.isEmpty()){
-            throw new IllegalArgumentException("Vocabulary not found.");
+            throw new VocabularyNotFoundException(id);
         }
 
         return result;
@@ -92,8 +94,8 @@ public class VocabularyService {
 
         try {
             return Level.valueOf(normalized);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid JLPT level.");
+        } catch (InvalidRequestException e) {
+            throw new InvalidRequestException(level);
         }
     }
 
@@ -106,8 +108,8 @@ public class VocabularyService {
 
         try {
             return WordCategory.valueOf(normalized);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid category.");
+        } catch (InvalidRequestException e) {
+            throw new InvalidRequestException(category);
         }
     }
 

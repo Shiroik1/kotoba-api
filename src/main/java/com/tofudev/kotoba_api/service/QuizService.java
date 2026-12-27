@@ -21,6 +21,13 @@ import com.tofudev.kotoba_api.dto.response.QuizMistakeResponse;
 import com.tofudev.kotoba_api.dto.response.QuizQuestionResponse;
 import com.tofudev.kotoba_api.dto.response.QuizResponse;
 import com.tofudev.kotoba_api.dto.response.QuizResultResponse;
+import com.tofudev.kotoba_api.exception.InsufficientVocabularyException;
+import com.tofudev.kotoba_api.exception.InvalidRequestException;
+import com.tofudev.kotoba_api.exception.QuizAlreadySubmittedException;
+import com.tofudev.kotoba_api.exception.QuizExpiredException;
+import com.tofudev.kotoba_api.exception.QuizNotFoundException;
+import com.tofudev.kotoba_api.exception.QuizNotSubmittedException;
+import com.tofudev.kotoba_api.exception.VocabularyNotFoundException;
 import com.tofudev.kotoba_api.model.Level;
 import com.tofudev.kotoba_api.model.Quiz;
 import com.tofudev.kotoba_api.model.QuizQuestion;
@@ -53,8 +60,8 @@ public class QuizService {
 
         try {
             return Level.valueOf(normalized);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid JLPT level.");
+        } catch (InvalidRequestException e) {
+            throw new InvalidRequestException(level);
         }
     }
 
@@ -63,8 +70,8 @@ public class QuizService {
 
         try {
             return QuizType.valueOf(normalized);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid quiz type.");
+        } catch (InvalidRequestException e) {
+            throw new InvalidRequestException(type);
         }
     }
 
@@ -77,7 +84,7 @@ public class QuizService {
         }
 
         if(!ALLOWED_SIZES.contains(size)){
-            throw new IllegalArgumentException("Invalid siz. Only allowed sizes are 5, 10 and 15.");
+            throw new IllegalArgumentException("Invalid size. Only allowed sizes are 5, 10 and 15.");
         }
 
     }
@@ -100,7 +107,7 @@ public class QuizService {
 
     private List<Vocabulary> selectRandomVocabulary(List<Vocabulary> availableVocabulary, int size){
         if(size > availableVocabulary.size()){
-            throw new IllegalArgumentException("Requested size exceeds the available vocabulary counts.");
+            throw new InsufficientVocabularyException();
         }
 
         List<Vocabulary> shuffledVocabulary = new ArrayList<>(availableVocabulary);
@@ -149,7 +156,7 @@ public class QuizService {
                                                  .collect(Collectors.toCollection(ArrayList::new));
 
         if(fallback.size() < remaining){
-            throw new IllegalArgumentException("Not enough unique choices to generate a quiz.");
+            throw new InsufficientVocabularyException();
         }
 
         Collections.shuffle(fallback);
@@ -205,7 +212,7 @@ public class QuizService {
     }
 
     private Quiz getQuizOrThrow(UUID id){
-        return quizRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Resource does not exist."));
+        return quizRepository.findById(id).orElseThrow(() -> new QuizNotFoundException());
     }
 
     private void validateSubmission(Map<Integer, QuizQuestion> questionMap, QuizSubmissionRequest request){
@@ -254,7 +261,7 @@ public class QuizService {
                 correctAnswers++;
             }
             else{
-                Vocabulary vocabulary = vocabularyRepository.findById(question.vocabularyId()).orElseThrow(() -> new IllegalArgumentException("Vocabulary cannot be found."));
+                Vocabulary vocabulary = vocabularyRepository.findById(question.vocabularyId()).orElseThrow(() -> new VocabularyNotFoundException(question.vocabularyId()));
                 mistakes.add(new QuizMistakeResponse(
                     answer.questionNumber(),
                     question.question(),
@@ -282,7 +289,7 @@ public class QuizService {
         QuizResultResponse result = calculateResult(quiz, request, questionMap);
 
         if (!quizResultRepository.saveIfAbsent(result)) {
-            throw new IllegalStateException("Duplicate submission.");
+            throw new QuizAlreadySubmittedException();
         }
 
         return result;
@@ -290,9 +297,9 @@ public class QuizService {
 
     public QuizResultResponse getQuizResult(UUID id){
         Quiz quiz = getQuizOrThrow(id);
-        validateQuizSession(quiz);
+        validateQuizExpiration(quiz);
 
-        return quizResultRepository.findByQuizId(id).orElseThrow(() -> new IllegalArgumentException("Result data not found."));
+        return quizResultRepository.findByQuizId(id).orElseThrow(() -> new QuizNotSubmittedException());
     }
 
     public void removeExpiredQuizzes() {
@@ -304,7 +311,7 @@ public class QuizService {
         LocalDateTime expiresAt = quiz.createdAt().plusMinutes(QUIZ_EXPIRE_DURATION);
 
         if (!LocalDateTime.now().isBefore(expiresAt)) {
-            throw new IllegalStateException("Quiz expired.");
+            throw new QuizExpiredException();
         }
     }
 
@@ -312,7 +319,7 @@ public class QuizService {
         validateQuizExpiration(quiz);
 
         if (quizResultRepository.existsByQuizId(quiz.quizId())) {
-            throw new IllegalStateException("Quiz has already been submitted.");
+            throw new QuizAlreadySubmittedException();
         }
     }
 }

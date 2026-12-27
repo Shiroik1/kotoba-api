@@ -1,4 +1,5 @@
 @baseUrl = http://localhost:8080/api/quizzes
+@quizId = {{generateQuiz.response.body.$.quizId}}
 
 ### Generate N5 meaning quiz
 POST {{baseUrl}}
@@ -48,4 +49,46 @@ Content-Type: application/json
     "level": "N1",
     "size": 5,
     "type": "WORD_TO_MEANING"
+}
+
+### Generate quiz
+# @name generateQuiz
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+    "level": "N5",
+    "size": 5,
+    "type": "WORD_TO_MEANING"
+}
+
+
+
+### Submit quiz
+POST {{baseUrl}}/{{quizId}}/submit
+Content-Type: application/json
+
+{
+    "answers": [
+        {
+            "questionNumber": 1,
+            "answer": "Energetic"
+        },
+        {
+            "questionNumber": 2,
+            "answer": "To go"
+        },
+        {
+            "questionNumber": 3,
+            "answer": "Expensive"
+        },
+        {
+            "questionNumber": 4,
+            "answer": "Thank you"
+        },
+        {
+            "questionNumber": 5,
+            "answer": "Friend"
+        }
+    ]
 }
