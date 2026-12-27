@@ -227,29 +227,29 @@ public class QuizService {
         Set<Integer> answerdQuestions = new HashSet<>();
 
         if(request == null || request.answers() == null || request.answers().isEmpty()){
-            throw new IllegalStateException("Answers cannot be empty.");
+            throw new InvalidRequestException("Answers cannot be empty.");
         }
         if(request.answers().size() != questionMap.size()){
-            throw new IllegalStateException("Total number of answers must match the number of questions.");
+            throw new InvalidRequestException("Total number of answers must match the number of questions.");
         }
         for(QuizAnswerRequest answer: request.answers()){
             if(answer == null){
-                throw new IllegalArgumentException("Answers cannot be null.");
+                throw new InvalidRequestException("Answers cannot be null.");
             }
             if(answer.questionNumber() == null || answer.questionNumber() <= 0 || answer.questionNumber() > questionMap.size()){
-                throw new IllegalArgumentException("Invalid question number.");
+                throw new InvalidRequestException("Invalid question number.");
             }
             if(!answerdQuestions.add(answer.questionNumber())){
-                throw new IllegalArgumentException("Duplicate questions.");
+                throw new InvalidRequestException("Duplicate questions.");
             }
             if(answer.answer() == null || answer.answer().isBlank()){
-                throw new IllegalArgumentException("Empty answer.");
+                throw new InvalidRequestException("Empty answer.");
             }
 
             QuizQuestion question = questionMap.get(answer.questionNumber());
 
             if(!question.choices().contains(answer.answer())){
-                throw new IllegalArgumentException("Invalid choice for question.");
+                throw new InvalidRequestException("Invalid choice for question.");
             }
         }
     }
